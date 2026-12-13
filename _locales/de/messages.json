@@ -1,0 +1,17 @@
+{
+  "appDesc": {
+    "message": "Erkennt Videos, Audio und Untertitel auf Webseiten und lädt sie herunter (Dateien, HLS, DASH, Live-Aufnahme, Umwandeln, Warteschlange)."
+  },
+  "cmdOpen": {
+    "message": "Medienliste öffnen"
+  },
+  "cmdBest": {
+    "message": "Bestes Video der Seite laden"
+  },
+  "cmdAudio": {
+    "message": "Audio des besten Videos laden"
+  },
+  "cmdQueue": {
+    "message": "Downloads anzeigen"
+  }
+}

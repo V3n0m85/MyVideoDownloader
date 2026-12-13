@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Downloads – My Video Downloader</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { padding: 0 16px 60px; }
+    .wrap { max-width: 940px; margin: 0 auto; }
+    header { position: sticky; top: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; margin: 12px 0 18px; padding: 10px 12px 10px 16px; border-radius: 22px; flex-wrap: wrap; }
+    header img { border-radius: 8px; box-shadow: 0 3px 10px rgba(10,132,255,.4); }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin: 0; flex: 1; }
+    h2 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; margin: 30px 4px 10px; }
+    .group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 6px 8px; }
+    .job { padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: 136px 1fr; gap: 14px; overflow: hidden; }
+    .jbody { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; }
+    .job { grid-template-columns: 136px minmax(0, 1fr); }
+    .job .title, .files div, .hrow div { overflow-wrap: anywhere; }
+    .job .row { min-width: 0; }
+    .hrow > div:last-child { min-width: 0; }
+    td:nth-child(2) { max-width: 420px; }
+    .job .title { font-weight: 600; font-size: 14px; }
+    .job .meta { font-size: 12px; }
+    .job .btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .job .btns button { padding: 4px 11px; }
+    .job details { font-size: 12px; }
+    .job pre { max-height: 200px; overflow: auto; background: var(--soft); padding: 8px 10px; border-radius: 12px; white-space: pre-wrap; margin: 6px 0 0; }
+    .job .warn { font-size: 12px; margin: 0; padding: 6px 10px; }
+    .jthumb { width: 136px; height: 77px; }
+    .hthumb { width: 72px; height: 41px; border-radius: 10px; }
+    .files { font-size: 12px; }
+    .rec { color: #ff2d55; font-weight: 600; }
+    .rec::before { content: "●"; margin-right: 5px; animation: blink 1.2s infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    .empty { padding: 28px; border-radius: 22px; text-align: center; }
+    .histbar { margin: 0 0 10px; }
+    .histbar input { flex: 1; }
+    .table { border-radius: 22px; overflow: hidden; padding: 4px 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    td, th { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
+    .hrow { display: flex; gap: 10px; align-items: center; }
+    td:last-child { white-space: nowrap; text-align: right; }
+    .urlbar { margin: 0 0 14px; padding: 10px 12px; border-radius: 20px; display: grid; gap: 6px; }
+    #urlStatus:empty { display: none; }
+    .small { font-size: 12px; }
+    .sched { color: var(--accent); font-weight: 500; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="glass">
+    <img src="icons/icon32.png" width="24" height="24" alt="">
+    <h1><span data-i18n="Downloads">Downloads</span> <span id="ver" class="muted" style="font-weight:400;font-size:12px"></span></h1>
+    <span id="summary" class="muted"></span>
+    <button id="pauseAll" data-i18n="Alle pausieren">Alle pausieren</button>
+    <button id="resumeAll" data-i18n="Alle fortsetzen">Alle fortsetzen</button>
+    <button id="clearDone" data-i18n="Abgeschlossene entfernen">Abgeschlossene entfernen</button>
+    <button id="diag" data-i18n="Diagnose" data-i18n-title="Diagnosedaten als Datei speichern (für die Fehlersuche)">Diagnose</button>
+    <button id="openOptions" data-i18n="Optionen">Optionen</button>
+  </header>
+  <div class="glass urlbar">
+    <div class="row">
+      <input id="urlInput" type="text" class="grow" data-i18n-placeholder="Link zu Video, .m3u8 oder .mpd einfügen">
+      <button id="urlGo" class="primary" data-i18n="Laden">Laden</button>
+      <button id="urlChoose" data-i18n="Auswählen…" data-i18n-title="Qualität, Spuren, Zeitplan usw. wählen">Auswählen…</button>
+    </div>
+    <div id="urlStatus" class="muted small"></div>
+  </div>
+  <div id="jobs"></div>
+  <h2 data-i18n="Verlauf">Verlauf</h2>
+  <div class="row histbar">
+    <input id="histSearch" type="text" data-i18n-placeholder="Verlauf durchsuchen" class="grow">
+    <button id="clearHistory" data-i18n="Verlauf löschen">Verlauf löschen</button>
+  </div>
+  <div class="glass table"><table><thead><tr><th data-i18n="Datum">Datum</th><th data-i18n="Titel / Datei">Titel / Datei</th><th data-i18n="Größe">Größe</th><th></th></tr></thead><tbody id="history"></tbody></table></div>
+  <p class="muted" id="storageInfo" style="margin:14px 6px"></p>
+</div>
+  <script type="module" src="queue.js"></script>
+</body>
+</html>

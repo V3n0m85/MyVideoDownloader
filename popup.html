@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="row glass">
+    <img src="icons/icon32.png" width="18" height="18" alt="">
+    <strong class="grow"><span data-i18n="Medien auf dieser Seite">Medien auf dieser Seite</span> <span id="ver" class="muted" style="font-weight:400;font-size:11px"></span></strong>
+    <button id="addUrlBtn" class="iconbtn" data-i18n-title="URL einfügen">＋</button>
+    <button id="openQueue" data-i18n="Downloads" data-i18n-title="Warteschlange und Verlauf">Downloads</button>
+    <button id="openOptions" class="iconbtn" data-i18n-title="Optionen">⚙︎</button>
+  </header>
+  <div id="update" hidden class="row glass notice"></div>
+  <div id="addUrl" hidden class="glass urlbox">
+    <div class="row">
+      <input id="urlInput" type="text" class="grow" data-i18n-placeholder="Link zu Video, .m3u8 oder .mpd einfügen">
+      <button id="urlGo" class="primary" data-i18n="Laden">Laden</button>
+      <button id="urlChoose" data-i18n="Auswählen…">Auswählen…</button>
+    </div>
+    <div id="urlStatus" class="muted small"></div>
+  </div>
+  <div id="active" hidden class="glass activebox" title=""></div>
+  <div class="toolbar">
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <input id="search" type="text" data-i18n-placeholder="Filtern (URL, Typ)" class="grow">
+      <select id="sort" data-i18n-title="Sortierung">
+        <option value="time" data-i18n="Neueste">Neueste</option>
+        <option value="size" data-i18n="Größte">Größte</option>
+      </select>
+      <button id="scanLinks" data-i18n="Links suchen" data-i18n-title="Links zu Mediendateien auf der Seite einsammeln">Links suchen</button>
+    </div>
+  </div>
+  <div id="siteHint" hidden class="glass sitehint"></div>
+  <div id="pageAction" hidden class="row pageaction glass">
+    <span class="grow muted" data-i18n="Ganze Seite mit yt-dlp (lokaler Helfer)">Ganze Seite mit yt-dlp (lokaler Helfer)</span>
+    <select id="pageQuality" data-i18n-title="Qualität">
+      <option value="best" data-i18n="Beste">Beste</option>
+      <option value="2160">2160p</option>
+      <option value="1080">1080p</option>
+      <option value="720">720p</option>
+      <option value="480">480p</option>
+    </select>
+    <button id="pageVideo" class="primary" data-i18n="Video">Video</button>
+    <button id="pageAudio" data-i18n="Audio">Audio</button>
+  </div>
+  <ul id="list"></ul>
+  <p id="empty" hidden class="muted glass" data-i18n="Noch nichts erkannt. Starte die Wiedergabe des Videos, die Liste aktualisiert sich automatisch.">Noch nichts erkannt. Starte die Wiedergabe des Videos, die Liste aktualisiert sich automatisch.</p>
+  <footer class="row glass" id="footer" hidden>
+    <span class="grow muted" id="count"></span>
+    <button id="all" data-i18n="Alle sichtbaren laden">Alle sichtbaren laden</button>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

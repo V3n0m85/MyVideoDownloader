@@ -1,0 +1,17 @@
+{
+  "appDesc": {
+    "message": "Detects videos, audio and subtitles on web pages and downloads them (files, HLS, DASH, live recording, conversion, queue)."
+  },
+  "cmdOpen": {
+    "message": "Open media list"
+  },
+  "cmdBest": {
+    "message": "Download the best video on the page"
+  },
+  "cmdAudio": {
+    "message": "Download audio of the best video"
+  },
+  "cmdQueue": {
+    "message": "Show downloads"
+  }
+}

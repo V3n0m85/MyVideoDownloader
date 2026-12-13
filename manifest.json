@@ -1,0 +1,95 @@
+{
+  "manifest_version": 3,
+  "name": "My Video Downloader",
+  "version": "0.8.3",
+  "description": "__MSG_appDesc__",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq73DcjaSFoNtTiIOXdyqSJNaO2Np6QhYB/WoZiO83luCgIYOU7uxx2CpVgC/dNjbzDHgrhbtXgeW8z61GgtpmN5ziUKiWAsSnBdS2wrkHSx8QR9eMbM9VG7X95JdbGp2p8ogYf6P3yUvKJy0NXFT9cUf4gfDMhdvafaxJ0vCVTvvl8DLPfZ0S6QzDdZDSl1LYI0h7S0DimjrRs89wtBzJ+w6D0trfM/GLx6oXDx1BuEw6SZqfBiuj4naPVmWzjlLt/HZeqnJASSGOgNk1froQvOQ/eP4vBYGFTA8S6hp544PvUrCZ65S9lWUmHaF12a2K2GFRGk0FX9EFvrHcQbkGQIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "webRequest",
+    "webNavigation",
+    "downloads",
+    "storage",
+    "tabs",
+    "declarativeNetRequest",
+    "contextMenus",
+    "notifications",
+    "nativeMessaging",
+    "sidePanel",
+    "unlimitedStorage",
+    "offscreen",
+    "alarms",
+    "downloads.open"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "My Video Downloader",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "popup.html?panel=1"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "__MSG_cmdOpen__"
+    },
+    "download-best": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "__MSG_cmdBest__"
+    },
+    "download-audio": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "__MSG_cmdAudio__"
+    },
+    "open-queue": {
+      "suggested_key": {
+        "default": "Alt+Shift+Q"
+      },
+      "description": "__MSG_cmdQueue__"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "default_locale": "de",
+  "incognito": "spanning"
+}
