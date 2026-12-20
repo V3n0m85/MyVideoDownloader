@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.8.4
+- **Downloads liefen gar nicht:** Im Repository fehlten Teile von ffmpeg.wasm (`vendor/ffmpeg/classes.js`, `const.js`, `errors.js`, `utils.js`, `ffmpeg-core.wasm`). Dadurch startete der Hintergrund-Runner nicht und die Warteschlange blieb leer. Die Dateien sind wieder da (ffmpeg.wasm 0.12.15, Core 0.12.10); ffmpeg.wasm wird außerdem erst bei Bedarf geladen, damit ein Fehler dort nicht alle Downloads blockiert.
+- **Speicher:** Der Verlauf (mit Vorschaubildern) wird nur noch gespeichert, wenn er sich ändert – nicht mehr bei jeder Fortschrittsmeldung alle 350 ms.
+- **Segmente mit Byte-Bereich:** Ignoriert ein Server die Range-Anfrage, wird der richtige Ausschnitt selbst herausgeschnitten (vorher landete die ganze Datei in jedem Segment).
+- **Referer-Regeln:** Parallele Downloads vom selben Host mit verschiedenen Seiten überschreiben bzw. entfernen sich nicht mehr gegenseitig die Referer-Regel.
+- **Bandbreitenbegrenzung:** Speicherleck behoben (Abbruch-Listener wurden nie entfernt).
+- **Popup:** Stürzte bei Adressen mit kaputten %-Folgen ab ("100%.mp4") und zeigte dann gar nichts an.
+- **URL einfügen:** Lädt zur Typ-Erkennung nur noch den Anfang, auch wenn der Server die Range-Anfrage ignoriert.
+- **Kontextmenü:** "In der Seitenleiste öffnen" funktioniert (die Nutzergeste ging vorher verloren).
+- **Nach Update der Erweiterung:** Alte Content-Scripts in offenen Tabs schalten sich ab, statt alle 2 s Fehler zu werfen; Videobeschreibungen werden kurz zwischengespeichert (weniger Last auf Seiten mit Videos).
+- **Sicherheit:** Steuerbefehle (Warteschlange, API-Weiterleitung, Update-Prüfung) werden nur noch von Seiten der Erweiterung angenommen, nicht von Content-Scripts.
+- **Helfer 1.3.2:** ffmpeg/ffprobe nur mit Netzwerkprotokollen (keine lokalen Dateien über manipulierte Playlists), Zeilenumbrüche in Referer/User-Agent werden entfernt, `%` in Titel und Pfad wird für yt-dlp maskiert, URL nach `--`. Installationsdatei in den Optionen neu erzeugen und ausführen.
+
 ## 0.8.3
 - **Bilder-Download entfernt:** Die Erweiterung erkennt nur noch Videos, Audio und Untertitel.
 

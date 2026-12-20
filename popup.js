@@ -53,6 +53,15 @@ function extOf(item) {
   return MIME_EXT[item.mime] || (item.kind === "subtitle" ? "vtt" : "mp4");
 }
 
+// decodeURIComponent wirft bei kaputten %-Folgen ("100%.mp4"); dann den Rohtext zeigen
+function safeDecode(s) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
 function fmtSize(n) {
   if (!n) return "";
   const u = ["B", "KB", "MB", "GB"];
@@ -146,7 +155,7 @@ function itemRow(item) {
   const live = info.live || m.live;
   const drm = info.enc === "drm";
   const vars = (info.variants || []).filter((v) => v.height || v.bandwidth);
-  const fileName = decodeURIComponent(new URL(item.url).pathname.split("/").pop() || hostOf(item.url));
+  const fileName = safeDecode(new URL(item.url).pathname.split("/").pop() || hostOf(item.url));
 
   // Vorschaubild mit Dauer
   const thumb = el("div", { className: `thumb ${audio ? "audio" : item.kind}` });

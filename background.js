@@ -586,11 +586,21 @@ chrome.notifications.onClicked.addListener((nid) => {
 });
 
 // ---------- Nachrichten ----------
+// Nur Seiten der Erweiterung (Popup, Downloads, Optionen, Offscreen) dürfen steuern.
+// Content-Scripts haben dieselbe Erweiterungs-ID, laufen aber in fremden Seiten.
+const EXT_ORIGIN = chrome.runtime.getURL("");
+const fromExtensionPage = (sender) => sender.id === chrome.runtime.id && String(sender.url || "").startsWith(EXT_ORIGIN);
+const PRIVILEGED = new Set(["proxy", "enqueue", "queue-drain", "runner-cmd", "open-queue", "check-update"]);
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.target === "runner") return; // für das Offscreen-Dokument
+  if (PRIVILEGED.has(msg?.type) && !fromExtensionPage(sender)) {
+    sendResponse({ error: "nicht erlaubt" });
+    return;
+  }
   if (msg?.type === "proxy") {
     const key = `${msg.ns}.${msg.method}`;
-    if (!PROXY_ALLOWED.has(key) || sender.id !== chrome.runtime.id) {
+    if (!PROXY_ALLOWED.has(key)) {
       sendResponse({ error: "nicht erlaubt: " + key });
       return;
     }
@@ -727,6 +737,11 @@ chrome.runtime.onInstalled.addListener(createMenus);
 chrome.runtime.onStartup.addListener(createMenus);
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  // sidePanel.open() braucht die Nutzergeste: vor jedem await aufrufen
+  if (info.menuItemId === "mvd-panel") {
+    if (tab) chrome.sidePanel.open({ windowId: tab.windowId }).catch((e) => console.warn("Seitenleiste:", e.message));
+    return;
+  }
   await ready;
   const referer = info.frameUrl || info.pageUrl || tab?.url;
   if (info.menuItemId === "mvd-media" || info.menuItemId === "mvd-media-audio") {
@@ -742,11 +757,10 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   } else if (info.menuItemId === "mvd-links" && tab) {
     chrome.tabs.sendMessage(tab.id, { type: "scan-links" }).catch(() => {});
   } else if (info.menuItemId === "mvd-page") {
-    await enqueue([specFor({ url: info.pageUrl || tab.url, kind: "page", tab, referer })]);
+    const url = info.pageUrl || tab?.url;
+    if (url && /^https?:/i.test(url)) await enqueue([specFor({ url, kind: "page", tab, referer })]);
   } else if (info.menuItemId === "mvd-queue") {
     await openQueue(true);
-  } else if (info.menuItemId === "mvd-panel" && tab) {
-    await chrome.sidePanel.open({ windowId: tab.windowId });
   }
 });
 

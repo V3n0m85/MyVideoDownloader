@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "My Video Downloader",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "__MSG_appDesc__",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq73DcjaSFoNtTiIOXdyqSJNaO2Np6QhYB/WoZiO83luCgIYOU7uxx2CpVgC/dNjbzDHgrhbtXgeW8z61GgtpmN5ziUKiWAsSnBdS2wrkHSx8QR9eMbM9VG7X95JdbGp2p8ogYf6P3yUvKJy0NXFT9cUf4gfDMhdvafaxJ0vCVTvvl8DLPfZ0S6QzDdZDSl1LYI0h7S0DimjrRs89wtBzJ+w6D0trfM/GLx6oXDx1BuEw6SZqfBiuj4naPVmWzjlLt/HZeqnJASSGOgNk1froQvOQ/eP4vBYGFTA8S6hp544PvUrCZ65S9lWUmHaF12a2K2GFRGk0FX9EFvrHcQbkGQIDAQAB",
   "icons": {

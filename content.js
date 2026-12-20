@@ -3,7 +3,28 @@
 // wiederverwendet (Feeds wie TikTok), gilt das als neues Video mit eigenem Bild und Titel.
 (() => {
   const isTop = window === window.top;
-  const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => {});
+  // Nach Update/Neuladen der Erweiterung ist dieses Skript verwaist: chrome.runtime.sendMessage wirft dann
+  // synchron ("Extension context invalidated"). Dann alle Zeitgeber und Ereignisse abschalten.
+  const timers = new Set();
+  let dead = false;
+  const alive = () => {
+    if (!dead && !chrome.runtime?.id) {
+      dead = true;
+      timers.forEach((t) => clearInterval(t));
+      timers.clear();
+    }
+    return !dead;
+  };
+  const rpc = (msg) => {
+    if (!alive()) return Promise.resolve(undefined);
+    try {
+      return chrome.runtime.sendMessage(msg).catch(() => undefined);
+    } catch {
+      alive();
+      return Promise.resolve(undefined);
+    }
+  };
+  const send = (msg) => void rpc(msg);
   const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
   const abs = (u) => {
     try {
@@ -50,7 +71,17 @@
     return txt;
   }
 
+  // Beschreibung kurz zwischenspeichern: die Suche im DOM ist teuer und läuft für laufende Videos alle 2 s
+  const labels = new WeakMap(); // video -> { src, text, at }
   function labelFor(v) {
+    const c = labels.get(v);
+    if (c && c.src === srcOf(v) && Date.now() - c.at < 5000) return c.text;
+    const text = findLabel(v);
+    labels.set(v, { src: srcOf(v), text, at: Date.now() });
+    return text;
+  }
+
+  function findLabel(v) {
     const direct = v.getAttribute("aria-label") || v.getAttribute("title");
     if (direct && direct.trim().length > 2) return direct.trim().slice(0, 150);
     let el = v;
@@ -174,7 +205,7 @@
       // Fremde Quelle ohne CORS: Ausschnitt aus dem sichtbaren Tab (nur Hauptframe, nur sichtbar)
       const rect = isTop && !document.hidden && visibility(v) > 0.6 && visibleRect(v);
       if (rect) {
-        thumb = (await chrome.runtime.sendMessage({ type: "capture-rect", rect }).catch(() => "")) || "";
+        thumb = (await rpc({ type: "capture-rect", rect })) || "";
         st.good = !!thumb;
       }
     } finally {
@@ -185,7 +216,7 @@
     sendVideo(v, thumb);
   }
 
-  const later = (fn, ms) => setTimeout(fn, ms);
+  const later = (fn, ms) => setTimeout(() => alive() && fn(), ms);
   const isVideo = (t) => t instanceof HTMLVideoElement;
 
   document.addEventListener("loadedmetadata", (e) => {
@@ -203,6 +234,7 @@
   document.addEventListener("seeked", (e) => isVideo(e.target) && later(() => capture(e.target), 300), true);
 
   function scan() {
+    if (!alive()) return;
     document.querySelectorAll("video, audio").forEach((el) => {
       reportSrc(el);
       if (!isVideo(el)) return;
@@ -219,13 +251,14 @@
   window.addEventListener("load", scan);
   // Feeds wechseln Video und Adresse ohne Neuladen: Titel neu melden, Videos neu prüfen
   let lastHref = location.href;
-  setInterval(() => {
+  timers.add(setInterval(() => {
+    if (!alive()) return;
     if (isTop && location.href !== lastHref) {
       lastHref = location.href;
       send({ type: "page-info", page: pageInfo() });
     }
     if (!document.hidden && document.querySelector("video, audio")) scan();
-  }, 2000);
+  }, 2000));
   document.addEventListener("scroll", () => {
     clearTimeout(scan.t);
     scan.t = setTimeout(scan, 400);
@@ -234,7 +267,7 @@
   // ---------- Links zu Medien auf der Seite einsammeln (Galerie, Download-Listen) ----------
   const MEDIA_LINK = /\.(mp4|m4v|webm|mkv|mov|mp3|m4a|aac|ogg|oga|opus|wav|flac|m3u8|mpd|vtt|srt)(?:$|[?#])/i;
   chrome.runtime.onMessage.addListener((m) => {
-    if (m?.type !== "scan-links") return;
+    if (m?.type !== "scan-links" || !alive()) return;
     const found = new Map();
     const add = (u, text) => {
       const a = abs(u);

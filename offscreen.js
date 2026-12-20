@@ -20,21 +20,27 @@ function applySettings(s) {
 }
 
 // ---------- Persistenz ----------
+// Der Verlauf (mit Vorschaubildern, bis zu einigen MB) wird nur geschrieben, wenn er sich geändert hat –
+// nicht bei jeder Fortschrittsmeldung. Sonst würde er alle 350 ms neu gespeichert und an jede offene Seite verteilt.
 let persistTimer = null;
-let persistNow = false;
+let historyDirty = false;
 function persist(immediate = false) {
-  if (immediate) persistNow = true;
   if (persistTimer && !immediate) return;
   clearTimeout(persistTimer);
   persistTimer = setTimeout(async () => {
     persistTimer = null;
-    persistNow = false;
     const slim = jobs.map((j) => ({
       spec: j.spec, status: j.status, error: j.error || null, warnings: j.warnings || [], files: j.files || null,
       progress: j.progress || null, startedAt: j.startedAt, finishedAt: j.finishedAt, state: j.state || null,
       resumed: !!j.resumed, log: (j.log || []).slice(-60),
     }));
-    await ext.storageSet({ jobs: slim, history: history.slice(0, settings.historyLimit) }).catch(console.error);
+    const data = { jobs: slim };
+    if (historyDirty) {
+      historyDirty = false;
+      history = history.slice(0, settings.historyLimit);
+      data.history = history;
+    }
+    await ext.storageSet(data).catch(console.error);
   }, immediate ? 0 : 350);
 }
 
@@ -137,6 +143,7 @@ async function start(job) {
     const res = await runJob(job.spec, ctl);
     Object.assign(job, { status: "done", files: res.files, finishedAt: Date.now(), state: null, resumed: false });
     const priv = job.spec.incognito && settings.incognitoNoHistory;
+    if (!priv) historyDirty = true;
     if (!priv) history.unshift({ id: job.spec.id, date: Date.now(), title: job.spec.title, url: job.spec.url, pageUrl: job.spec.pageUrl, files: res.files, spec: job.spec });
     const dlId = res.files.find((f) => f.downloadId != null)?.downloadId;
     notify(t("Download fertig"), priv ? t("Privater Download abgeschlossen.") : res.files.map((f) => f.filename).join("\n"), { downloadId: dlId });
@@ -230,6 +237,7 @@ async function command(msg) {
       break;
     case "clear-history":
       history = [];
+      historyDirty = true;
       break;
     case "again":
       jobs.push({ spec: { ...msg.spec, id: crypto.randomUUID() }, status: "queued", state: {} });

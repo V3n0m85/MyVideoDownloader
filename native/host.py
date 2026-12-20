@@ -24,7 +24,7 @@ import sys
 import threading
 from pathlib import Path
 
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 _send_lock = threading.Lock()
 
 
@@ -100,6 +100,15 @@ def update_ytdlp():
 
 def download_root():
     return Path(os.environ.get("MVD_DOWNLOAD_DIR") or (Path.home() / "Downloads")).expanduser().resolve()
+
+
+def one_line(s):
+    """Kein CR/LF in Werten, die als HTTP-Header weitergegeben werden (Header-Injection)."""
+    return re.sub(r"[\r\n\x00]+", " ", str(s or "")).strip()
+
+
+# Nur Netzwerkprotokolle: eine Playlist darf ffmpeg nicht auf lokale Dateien (file:) umlenken
+PROTOCOLS = "http,https,tcp,tls,crypto,data,httpproxy"
 
 
 def safe_part(s):
@@ -191,7 +200,7 @@ def preset_args(preset):
 def probe_duration(ffprobe, url, headers, ua):
     if not ffprobe:
         return 0
-    cmd = [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1"]
+    cmd = [ffprobe, "-v", "error", "-protocol_whitelist", PROTOCOLS, "-show_entries", "format=duration", "-of", "default=nw=1:nk=1"]
     if ua:
         cmd += ["-user_agent", ua]
     if headers:
@@ -216,12 +225,13 @@ def do_stream(job, req):
     out = unique(target_dir(req.get("dir")) / f"{safe_part(req.get('name')) or 'video'}.{ext}")
 
     headers = ""
-    if req.get("referer"):
-        headers += f"Referer: {req['referer']}\r\n"
-        m = re.match(r"^(https?://[^/]+)", req["referer"])
+    referer = one_line(req.get("referer"))
+    if referer:
+        headers += f"Referer: {referer}\r\n"
+        m = re.match(r"^(https?://[^/]+)", referer)
         if m:
             headers += f"Origin: {m.group(1)}\r\n"
-    ua = req.get("userAgent") or ""
+    ua = one_line(req.get("userAgent"))
     duration = probe_duration(find_tool("ffprobe"), req["url"], headers, ua)
 
     cmd = [ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-nostats", "-progress", "pipe:1"]
@@ -231,7 +241,7 @@ def do_stream(job, req):
         cmd += ["-headers", headers]
     if start:
         cmd += ["-ss", str(start)]
-    cmd += ["-i", req["url"]]
+    cmd += ["-protocol_whitelist", PROTOCOLS, "-i", req["url"]]
     if audio:
         cmd += ["-vn", "-sn"] + (["-c:a", "aac", "-b:a", "192k"] if fmt == "m4a" else ["-c:a", "libmp3lame", "-q:a", "2"])
     elif preset:
@@ -275,14 +285,16 @@ def do_ytdlp(job, req):
         raise RuntimeError("yt-dlp wurde nicht gefunden (PATH oder MVD_YT_DLP)")
     d = target_dir(req.get("dir"))
     name = safe_part(req.get("name"))
-    template = str(d / ((name or "%(title)s") + ".%(ext)s"))
+    # yt-dlp liest -o als Vorlage: ein "%" im Titel oder Pfad ("50% Rabatt") muss als "%%" stehen
+    esc = lambda x: str(x).replace("%", "%%")
+    template = esc(d) + os.sep + (esc(name) if name else "%(title)s") + ".%(ext)s"
     cmd = tool_cmd(ytdlp) + ["--no-playlist", "--newline", "--no-colors", "--progress",
            "--progress-template", "download:MVD %(progress._percent_str)s",
            "--print", "after_move:filepath", "-o", template]
-    if req.get("referer"):
-        cmd += ["--add-header", f"Referer:{req['referer']}"]
-    if req.get("userAgent"):
-        cmd += ["--user-agent", req["userAgent"]]
+    if one_line(req.get("referer")):
+        cmd += ["--add-header", f"Referer:{one_line(req['referer'])}"]
+    if one_line(req.get("userAgent")):
+        cmd += ["--user-agent", one_line(req["userAgent"])]
     if req.get("audio"):
         cmd += ["-x", "--audio-format", "m4a" if req.get("audioFormat") == "m4a" else "mp3"]
     else:
@@ -293,7 +305,7 @@ def do_ytdlp(job, req):
     ffmpeg = find_tool("ffmpeg")
     if ffmpeg:
         cmd += ["--ffmpeg-location", ffmpeg]
-    cmd.append(req["url"])
+    cmd += ["--", req["url"]]
 
     files, tail = [], []
     proc = job.run(cmd)

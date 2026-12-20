@@ -174,4 +174,5 @@ Der Helfer speichert nur unterhalb des Download-Ordners (änderbar über `MVD_DO
 
 - Nur für Inhalte verwenden, die du herunterladen darfst. Nutzungsbedingungen der Websites und Urheberrecht beachten.
 - `vendor/ffmpeg/` enthält ffmpeg.wasm; dessen Lizenzbedingungen (ffmpeg.wasm und FFmpeg) gelten bei Weitergabe.
+- `vendor/ffmpeg/ffmpeg-core.wasm` ist rund 32 MB groß. Über „Add files via upload“ auf GitHub lässt sie sich nicht hochladen (Grenze 25 MB); per `git push` geht es (Grenze 100 MB). Ohne diese Datei funktioniert das Zusammenführen im Browser nicht.
 - Der lokale Helfer lädt bei der Installation Python ([python-build-standalone](https://github.com/astral-sh/python-build-standalone)), [yt-dlp](https://github.com/yt-dlp/yt-dlp) und ffmpeg ([FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds), unter macOS [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static)) von GitHub.
